@@ -1,0 +1,11 @@
+
+
+.html_content { 
+    p {
+        margin: 20px 0;
+    }
+    ul {
+        list-style: outside;
+        margin-left: 24px;
+    }
+}

@@ -1,0 +1,30 @@
+.sovo-container h1 {
+    display: none !important;
+  }
+
+
+  .sovo-container h4 {
+    display: none !important;
+  }
+
+.sovo-container .img-placeholder  {
+    display: none !important;
+  }
+
+  .sovo-container .circle {
+    display: none !important;
+  }
+
+  .sovo-container .auth-module-container {
+    position: relative !important;
+    z-index: 1 !important;
+  }
+
+  .sovo-container .auth-overlay {
+    position: relative !important;
+    overflow: hidden !important;
+  }
+
+  .sovo-container #qr-div {
+    row-gap: 0px !important;
+  }

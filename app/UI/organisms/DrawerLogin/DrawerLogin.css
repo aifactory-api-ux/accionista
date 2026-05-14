@@ -1,0 +1,5 @@
+.sovo-container {
+  > h1 {
+    display: none !important;
+  }  
+}

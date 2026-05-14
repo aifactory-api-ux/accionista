@@ -1,0 +1,23 @@
+version: '3.8'
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      # Estos argumentos se usan DURANTE la construcción (Build time)
+      args:
+        - VITE_API_URL=http://sercor-accionista-api:3000
+    container_name: sercor-accionista-app
+    ports:
+      - "3001:3000"
+    environment:
+      - NODE_ENV=production
+      # Esta variable se usa DURANTE la ejecución (Runtime / SSR)
+      - VITE_API_URL=http://sercor-accionista-api:3000
+    networks:
+      - sercor-network
+
+networks:
+  sercor-network:
+    external: true

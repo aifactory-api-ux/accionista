@@ -1,0 +1,7 @@
+node_modules
+.cache
+.env
+public/build
+build
+.qodo
+.claude

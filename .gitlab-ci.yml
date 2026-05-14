@@ -1,0 +1,87 @@
+image: node:20-bullseye
+
+stages:
+  - test
+  - build
+  - deploy
+
+variables:
+  SSH_USER: "ubuntu"
+  DEPLOY_PATH: "/home/projects/accionista"
+
+test:
+  stage: test
+  script:
+    - yarn install
+    - yarn test:run
+  only:
+    - staging
+    - /^release\/.*$/
+
+build:
+  stage: build
+  script:
+    - echo "STAGE=staging" > .env
+    - echo "NODE_ENV=staging" >> .env
+    - echo "VITE_SKIP_TOC=true" >> .env
+    - echo "VITE_STAGING_FEATURES=true" >> .env
+    - echo "VITE_API_KEY=f32ca1b71846-88b6-47d5-a446-1e5cc3e1856d" >> .env
+  artifacts:
+    paths:
+      - build/
+      - package.json
+  only:
+    - staging
+
+deploy-staging:
+  stage: deploy
+  before_script:
+    # Variables de Entorno Staging
+    - echo "PUBLIC_SECRET_KEY=3c9b4754f85f21a37aa7160a11e8d119408197d3" > .env
+    - echo "API_URL=https://api-stage.nectia-sercor.click" >> .env
+    - echo "VITE_SHOW_SPLASH=true" >> .env
+    - echo "MQTT_URL=wss://mqtt.nectia-sercor.click:9001" >> .env
+    - echo "VITE_SKIP_TOC=true" >> .env
+    - echo "VITE_STAGING_FEATURES=true" >> .env
+    - echo "VITE_API_KEY=f32ca1b71846-88b6-47d5-a446-1e5cc3e1856d" >> .env
+    # Instala herramientas básicas
+    - apt-get update && apt-get install -y git sudo openssh-client bash
+    # Prepara llaves SSH
+    - mkdir -p ~/.ssh
+    - echo "$EC2_SSH_KEY" | tr -d '\r' > ~/.ssh/id_rsa
+    - chmod 600 ~/.ssh/id_rsa
+    # Arranca ssh-agent y agrega la llave
+    - eval $(ssh-agent -s)
+    - ssh-add ~/.ssh/id_rsa
+    # Agrega host remoto a known_hosts
+    - ssh-keyscan -H $EC2_SSH_HOST >> ~/.ssh/known_hosts
+  script:
+    # Deploy sobre el servidor remoto
+    - ssh $SSH_USER@$EC2_SSH_HOST "sudo rm -rf $DEPLOY_PATH/*"
+    - scp -r * $SSH_USER@$EC2_SSH_HOST:$DEPLOY_PATH/
+    - ssh $SSH_USER@$EC2_SSH_HOST "sudo npm install -g corepack"
+    - ssh $SSH_USER@$EC2_SSH_HOST "cd $DEPLOY_PATH && sudo yarn cache clean && sudo yarn install && sudo env VITE_STAGING_FEATURES=true yarn run build"
+    - ssh $SSH_USER@$EC2_SSH_HOST "sudo pm2 restart accionista-spa"
+    - ssh $SSH_USER@$EC2_SSH_HOST "sudo pm2 status accionista-spa"
+  dependencies:
+    - build
+  only:
+    - staging
+
+deploy_prod:
+  stage: deploy
+  before_script:
+    # Instala herramientas básicas
+    - apt-get update && apt-get install -y git sudo bash
+  script:
+    - echo "$EC2_SSH_KEY_PROD" | head -c 100
+    - mkdir -p ~/.ssh
+    - echo "$EC2_SSH_KEY_PROD" | tr -d '\r' > ~/.ssh/id_rsa
+    - chmod 600 ~/.ssh/id_rsa
+    - eval $(ssh-agent -s)
+    - ssh-add ~/.ssh/id_rsa
+    - ssh-keyscan -H $EC2_SSH_HOST_PROD >> ~/.ssh/known_hosts
+    - ssh $SSH_USER@$EC2_SSH_HOST_PROD "cd /home/docker/images/accionista && sudo docker compose build --no-cache --build-arg BRANCH=$CI_COMMIT_REF_NAME && sudo docker compose up -d"
+
+  only:
+    - /^release\/.*$/

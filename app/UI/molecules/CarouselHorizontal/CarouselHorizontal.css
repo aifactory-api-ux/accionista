@@ -1,0 +1,25 @@
+html {
+  --swiper-navigation-top-offset: 0;
+}
+
+.swiper-button-next,.swiper-button-prev {
+  background-color: white;
+  height: 100%;
+  margin-top: 0;
+}
+
+.swiper-button-prev {
+  left: 0;
+}
+
+.swiper-button-next {
+  right: 0;
+}
+
+.swiper-button-prev::after {
+  content: url(/left.svg);
+}
+
+.swiper-button-next::after {
+  content: url(/right.svg);
+}
