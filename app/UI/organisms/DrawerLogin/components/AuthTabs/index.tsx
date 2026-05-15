@@ -12,6 +12,11 @@ const defaultOptions = [
     tooltip:
       "En caso de actuar en representación de persona jurídica (Sociedades anónimas, limitadas u otras), sucesiones u otro mandato, presione aquí",
   },
+  {
+    value: "auditor",
+    name: "Auditor",
+    tooltip: "Acceso para auditores externos",
+  },
 ];
 
 type AuthTabsProps = {
@@ -41,7 +46,7 @@ export const AuthTabs = ({
 
   return (
     <div className="w-full">
-      <div className="grid grid-cols-2 items-center w-full rounded-[15px]">
+      <div className="grid grid-cols-3 items-center w-full rounded-[15px]">
         {options.map((option, idx) => {
           const isFirst = idx === 0;
           const isLast = idx === options.length - 1;

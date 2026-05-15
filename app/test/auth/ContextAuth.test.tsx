@@ -391,6 +391,86 @@ describe("ContextAuth - Rutas Accionista", () => {
     });
   });
 
+  // ===== RUTAS AUDITOR =====
+  describe("Rutas Auditor", () => {
+    const auditorRoutes = [
+      "/dashboard/consultas-accionistas",
+      "/dashboard/consultas-accionistas/disponibilidad-de-saldo-de-acciones",
+      "/dashboard/consultas-accionistas/situacion-legal-de-las-acciones",
+      "/dashboard/consultas-accionistas/registro-de-firma-del-accionista",
+      "/dashboard/consultas-accionistas/ubicacion-de-titulos",
+      "/dashboard/consultas-apoderado",
+      "/dashboard/consultas-apoderado/cartola-de-movimientos-y-saldos",
+      "/dashboard/consultas-apoderado/consulta-de-saldos",
+      "/dashboard/consultas-apoderado/consulta-de-dividendos",
+      "/dashboard/consultas-apoderado/situacion-legal-de-las-acciones",
+      "/dashboard/consultas-apoderado/consulta-de-ubicacion-de-los-titulos",
+      "/dashboard",
+      "/dashboard/hechos-esenciales",
+      "/dashboard/preguntas-frecuentes",
+      "/dashboard/links-de-interes",
+      "/dashboard/cambiar-contrasena",
+      "/dashboard/comunicaciones-enviadas-al-accionista",
+      "/dashboard/fecha-de-junta-de-accionista",
+      "/dashboard/fecha-de-pago-de-dividendo",
+    ];
+
+    it.each(auditorRoutes)(
+      "permite acceso a %s para Auditor",
+      (route) => {
+        mockPathname = route;
+        setRole("Auditor");
+
+        render(
+          <AuthProvider>
+            <TestChild />
+          </AuthProvider>,
+        );
+
+        expect(screen.getByTestId("child-content")).toBeInTheDocument();
+      },
+    );
+
+    it("bloquea rutas de certificados para Auditor", () => {
+      mockPathname = "/dashboard/certificados";
+      setRole("Auditor");
+
+      render(
+        <AuthProvider>
+          <TestChild />
+        </AuthProvider>,
+      );
+
+      expect(screen.queryByTestId("child-content")).not.toBeInTheDocument();
+    });
+
+    it("bloquea rutas de mantenedor para Auditor", () => {
+      mockPathname = "/dashboard/mantenedor/parametros";
+      setRole("Auditor");
+
+      render(
+        <AuthProvider>
+          <TestChild />
+        </AuthProvider>,
+      );
+
+      expect(screen.queryByTestId("child-content")).not.toBeInTheDocument();
+    });
+
+    it("bloquea /dashboard/datos-del-accionista para Auditor", () => {
+      mockPathname = "/dashboard/datos-del-accionista";
+      setRole("Auditor");
+
+      render(
+        <AuthProvider>
+          <TestChild />
+        </AuthProvider>,
+      );
+
+      expect(screen.queryByTestId("child-content")).not.toBeInTheDocument();
+    });
+  });
+
   // ===== CASOS EDGE =====
   describe("Casos edge", () => {
     it("permite cualquier ruta si no está logueado (isLogged false)", () => {

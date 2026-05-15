@@ -3,6 +3,7 @@ import { FC, useState } from "react";
 import { AuthTabs } from "../../AuthTabs";
 import { ShareholdersForm } from "../ShareholdersForm";
 import { AgentForm } from "../AgentForm";
+import { AuditorForm } from "../AuditorForm";
 
 type LoginFormProps = {
   onClose: () => void;
@@ -41,7 +42,7 @@ export const LoginForm: FC<LoginFormProps> = ({
   const [currentTab, setCurrentTab] = useState(userType);
 
   const handleSubmit = (values: ShareholderFormValues | AgentFormValues) => {
-    if (currentTab === "accionista") {
+    if (currentTab === "accionista" || currentTab === "auditor") {
       const { rut, password } = values as ShareholderFormValues;
       return onSubmit && onSubmit({ rut, password, type: currentTab });
     } else {
@@ -78,6 +79,12 @@ export const LoginForm: FC<LoginFormProps> = ({
           hasError={hasError}
           onClickRegister={onClickRegister}
           onClickForgotPassword={onClickForgotPassword}
+          isLoading={isLoading}
+          onSubmit={handleSubmit}
+        />
+      ) : currentTab === "auditor" ? (
+        <AuditorForm
+          hasError={hasError}
           isLoading={isLoading}
           onSubmit={handleSubmit}
         />

@@ -53,6 +53,21 @@ const allowedRoutesApoderado = [
   ...commonAllowedRoutes,
 ];
 
+const allowedRoutesAuditor = [
+  "/dashboard/consultas-accionistas",
+  "/dashboard/consultas-accionistas/disponibilidad-de-saldo-de-acciones",
+  "/dashboard/consultas-accionistas/situacion-legal-de-las-acciones",
+  "/dashboard/consultas-accionistas/registro-de-firma-del-accionista",
+  "/dashboard/consultas-accionistas/ubicacion-de-titulos",
+  "/dashboard/consultas-apoderado",
+  "/dashboard/consultas-apoderado/cartola-de-movimientos-y-saldos",
+  "/dashboard/consultas-apoderado/consulta-de-saldos",
+  "/dashboard/consultas-apoderado/consulta-de-dividendos",
+  "/dashboard/consultas-apoderado/situacion-legal-de-las-acciones",
+  "/dashboard/consultas-apoderado/consulta-de-ubicacion-de-los-titulos",
+  ...commonAllowedRoutes,
+];
+
 const adminNotAllowedRoutes: string[] = [
   "/dashboard/datos-del-accionista",
   "/dashboard/datos-del-apoderado",
@@ -175,6 +190,8 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
         return allowedRoutesAccionista.includes(currentPath);
       case Role.CORREDOR:
         return allowedRoutesApoderado.includes(currentPath);
+      case Role.AUDITOR:
+        return allowedRoutesAuditor.includes(currentPath);
       default:
         return true;
     }
