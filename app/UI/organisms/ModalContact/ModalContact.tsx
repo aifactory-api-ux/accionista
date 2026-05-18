@@ -79,19 +79,24 @@ export const ModalContact = ({ isOpen, onClose }) => {
           </div>
           <div className="flex flex-col gap-4">
             <p className="text-sm">
-              <b>Atención general:</b> (+56) 2 2364 6786/82/83/84
+              <b>Atención general:</b>{" "}
+              <a href="tel:+56223646786">(+56) 2 2364 6786/82/83/84</a>
             </p>
             <p className="text-sm">
-              <b>Atención traspasos:</b> (+56) 2 2364 6762/72
+              <b>Atención traspasos:</b>{" "}
+              <a href="tel:+56223646762">(+56) 2 2364 6762/72</a>
             </p>
             <p className="text-sm">
-              <b>Atención dividendos:</b> (+56) 2 2364 6785
+              <b>Atención dividendos:</b>{" "}
+              <a href="tel:+56223646785">(+56) 2 2364 6785</a>
             </p>
             <p className="text-sm">
-              <b>Atención legales:</b> (+56) 2 2364 6779/94
+              <b>Atención legales:</b>{" "}
+              <a href="tel:+56223646779">(+56) 2 2364 6779/94</a>
             </p>
             <p className="text-sm">
-              <b>Supervisión Subgerencia Acciones:</b> (+56) 2 2364 6787
+              <b>Supervisión Subgerencia Acciones:</b>{" "}
+              <a href="tel:+56223646787">(+56) 2 2364 6787</a>
             </p>
           </div>
           <div className="text-[#134A80] flex gap-2 font-[700]">

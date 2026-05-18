@@ -124,6 +124,7 @@ const Header: React.FC<Props> = ({ currentPath }) => {
       [Role.ADMINISTRADOR]: adminMenuItems,
       [Role.CORREDOR]: brokerMenuItems,
       [Role.ACCIONISTA]: investorsMenuItems,
+      [Role.AUDITOR]: [],
     };
 
     return menuItems[currentUser.user.rol] ?? [];
