@@ -13,6 +13,7 @@ import {
   adminMenuItems,
   brokerMenuItems,
   investorsMenuItems,
+  auditorMenuItems,
 } from "~/store/navButtons";
 import { Role } from "~/types";
 import { ModalContact } from "../ModalContact/ModalContact";
@@ -124,7 +125,7 @@ const Header: React.FC<Props> = ({ currentPath }) => {
       [Role.ADMINISTRADOR]: adminMenuItems,
       [Role.CORREDOR]: brokerMenuItems,
       [Role.ACCIONISTA]: investorsMenuItems,
-      [Role.AUDITOR]: [],
+      [Role.AUDITOR]: auditorMenuItems,
     };
 
     return menuItems[currentUser.user.rol] ?? [];
