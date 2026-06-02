@@ -58,6 +58,29 @@ const adminNotAllowedRoutes: string[] = [
   "/dashboard/datos-del-apoderado",
 ];
 
+const allowedRoutesAuditor = [
+  "/dashboard",
+  "/dashboard/hechos-esenciales",
+  "/dashboard/preguntas-frecuentes",
+  "/dashboard/links-de-interes",
+  "/dashboard/cambiar-contrasena",
+  "/dashboard/comunicaciones-enviadas-al-accionista",
+  "/dashboard/fecha-de-junta-de-accionista",
+  "/dashboard/fecha-de-pago-de-dividendo",
+  "/dashboard/consultas-accionistas",
+  "/dashboard/consultas-accionistas/disponibilidad-de-saldo-de-acciones",
+  "/dashboard/consultas-accionistas/situacion-legal-de-las-acciones",
+  "/dashboard/consultas-accionistas/registro-de-firma-del-accionista",
+  "/dashboard/consultas-accionistas/ubicacion-de-titulos",
+  "/dashboard/consultas-apoderado",
+  "/dashboard/consultas-apoderado/cartola-de-movimientos-y-saldos",
+  "/dashboard/consultas-apoderado/consulta-de-saldos",
+  "/dashboard/consultas-apoderado/consulta-de-dividendos",
+  "/dashboard/consultas-apoderado/situacion-legal-de-las-acciones",
+  "/dashboard/consultas-apoderado/consulta-de-ubicacion-de-los-titulos",
+  "/dashboard/mantenedor/reporte-administrativo",
+];
+
 export interface AuthContextProps {
   currentUser: TCurrentUser;
   isLogged: boolean;
@@ -175,6 +198,8 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
         return allowedRoutesAccionista.includes(currentPath);
       case Role.CORREDOR:
         return allowedRoutesApoderado.includes(currentPath);
+      case Role.AUDITOR:
+        return allowedRoutesAuditor.includes(currentPath);
       default:
         return true;
     }
