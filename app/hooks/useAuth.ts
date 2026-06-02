@@ -5,9 +5,11 @@ import dayjs from "dayjs";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   useAdminAuthenticate,
+  useAuditorAuthenticate,
   useAuthenticate,
   useRefreshToken,
   useVerifyAdminSecret,
+  useVerifyAuditorToken,
 } from "~/api";
 import { TCurrentUser, useAuthStore } from "~/store/auth";
 
@@ -18,19 +20,23 @@ export const useAuth = () => {
   const [isTokenNearExpiration, setIsTokenNearExpiration] = useState(false);
   const { execute, loading, error, errorData, data, reset } = useAuthenticate();
   const adminAuthenticate = useAdminAuthenticate();
+  const auditorAuthenticate = useAuditorAuthenticate();
   const verifyAdminSecret = useVerifyAdminSecret();
+  const verifyAuditorTokenApi = useVerifyAuditorToken();
   const refreshTokenApi = useRefreshToken();
   const intervaloRef = useRef<ReturnType<typeof setInterval> | undefined>(
     undefined,
   );
   const navigate = useNavigate();
   const [isAdmin, setIsAdmin] = useState(false);
+  const [isAuditor, setIsAuditor] = useState(false);
   const params = useSearchParams();
   const adminId = params[0].get("id") ?? null;
+  const auditorToken = params[0].get("token") ?? null;
 
   const signIn = (payload: {
     rut: string;
-    type: string;
+    type?: string;
     rut2?: string;
     password: string;
   }) => {
@@ -40,6 +46,14 @@ export const useAuth = () => {
           rut: payload.rut,
           password: payload.password,
           loginId: adminId?.replaceAll(" ", "+"),
+        },
+      });
+    } else if (isAuditor) {
+      auditorAuthenticate.execute({
+        data: {
+          rut: payload.rut,
+          password: payload.password,
+          token: auditorToken,
         },
       });
     } else {
@@ -161,6 +175,20 @@ export const useAuth = () => {
     });
   };
 
+  const verifyAuditorUser = () => {
+    if (!auditorToken) {
+      navigate("/");
+      return;
+    }
+    verifyAuditorTokenApi.execute({
+      data: { token: auditorToken },
+      onError: () => navigate("/"),
+      onSuccess: (resp) => {
+        resp.data?.valid ? setIsAuditor(true) : navigate("/");
+      },
+    });
+  };
+
   const verifyToken = useCallback(() => {
     // Only run in browser, not during SSR
     if (typeof window === "undefined") {
@@ -239,6 +267,16 @@ export const useAuth = () => {
   }, [adminAuthenticate.data, adminAuthenticate.error]);
 
   useEffect(() => {
+    if (
+      auditorAuthenticate.data &&
+      auditorAuthenticate.data?.status !== 400 &&
+      !auditorAuthenticate.error
+    ) {
+      handleLogin(auditorAuthenticate.data);
+    }
+  }, [auditorAuthenticate.data, auditorAuthenticate.error]);
+
+  useEffect(() => {
     // Only run in browser, not during SSR
     if (typeof window === "undefined") {
       setIsLoading(false);
@@ -306,21 +344,25 @@ export const useAuth = () => {
 
   return {
     logout,
-    fetchLoading: loading || adminAuthenticate.loading,
+    fetchLoading: loading || adminAuthenticate.loading || auditorAuthenticate.loading,
     isLoading,
     authError: errorData?.response?.data,
     hasError:
       error ||
       data?.status === 400 ||
       adminAuthenticate.error ||
-      adminAuthenticate.data?.status === 400,
+      adminAuthenticate.data?.status === 400 ||
+      auditorAuthenticate.error ||
+      auditorAuthenticate.data?.status === 400,
     signIn,
     isLogged,
     currentUser: localCurrentUser || currentUser,
     handleRefreshToken,
     isTokenNearExpiration,
     verifyAdminUser,
+    verifyAuditorUser,
     isAdmin,
+    isAuditor,
     reset,
   };
 };
