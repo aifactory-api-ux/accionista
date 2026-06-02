@@ -63,7 +63,9 @@ const defaultAuthMock = {
   isTokenNearExpiration: false,
   reset: vi.fn(),
   verifyAdminUser: vi.fn(),
+  verifyAuditorUser: vi.fn(),
   isAdmin: false,
+  isAuditor: false,
   authError: null,
 };
 
@@ -425,5 +427,152 @@ describe("ContextAuth - Rutas Accionista", () => {
 
       expect(screen.getByTestId("child-content")).toBeInTheDocument();
     });
+  });
+});
+
+// ─────────────────────────────────────────────────────────
+// SUITE AUDITOR
+// ─────────────────────────────────────────────────────────
+describe("ContextAuth - Rutas Auditor", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    localStorageMock.clear();
+    authMock = { ...defaultAuthMock };
+    mockPathname = "/dashboard";
+  });
+
+  describe("Rutas permitidas para Auditor", () => {
+    const auditorAllowedRoutes = [
+      "/dashboard",
+      "/dashboard/hechos-esenciales",
+      "/dashboard/preguntas-frecuentes",
+      "/dashboard/links-de-interes",
+      "/dashboard/cambiar-contrasena",
+      "/dashboard/comunicaciones-enviadas-al-accionista",
+      "/dashboard/fecha-de-junta-de-accionista",
+      "/dashboard/fecha-de-pago-de-dividendo",
+      "/dashboard/consultas-accionistas",
+      "/dashboard/consultas-accionistas/disponibilidad-de-saldo-de-acciones",
+      "/dashboard/consultas-accionistas/situacion-legal-de-las-acciones",
+      "/dashboard/consultas-accionistas/registro-de-firma-del-accionista",
+      "/dashboard/consultas-accionistas/ubicacion-de-titulos",
+      "/dashboard/consultas-apoderado",
+      "/dashboard/consultas-apoderado/cartola-de-movimientos-y-saldos",
+      "/dashboard/consultas-apoderado/consulta-de-saldos",
+      "/dashboard/consultas-apoderado/consulta-de-dividendos",
+      "/dashboard/consultas-apoderado/situacion-legal-de-las-acciones",
+      "/dashboard/consultas-apoderado/consulta-de-ubicacion-de-los-titulos",
+      "/dashboard/mantenedor/reporte-administrativo",
+    ];
+
+    it.each(auditorAllowedRoutes)(
+      "permite acceso a %s para Auditor",
+      (route) => {
+        mockPathname = route;
+        setRole("Auditor");
+
+        render(
+          <AuthProvider>
+            <TestChild />
+          </AuthProvider>,
+        );
+
+        expect(screen.getByTestId("child-content")).toBeInTheDocument();
+      },
+    );
+  });
+
+  describe("Rutas NO permitidas para Auditor", () => {
+    const auditorForbiddenRoutes = [
+      "/dashboard/datos-del-accionista",
+      "/dashboard/datos-del-apoderado",
+      "/dashboard/consultas",
+      "/dashboard/consultas/consulta-de-saldos",
+      "/dashboard/certificados",
+      "/dashboard/mantenedor/parametros",
+      "/dashboard/mantenedor/usuarios",
+      "/dashboard/ruta-inventada",
+    ];
+
+    it.each(auditorForbiddenRoutes)(
+      "bloquea acceso a %s para Auditor",
+      (route) => {
+        mockPathname = route;
+        setRole("Auditor");
+
+        render(
+          <AuthProvider>
+            <TestChild />
+          </AuthProvider>,
+        );
+
+        expect(screen.queryByTestId("child-content")).not.toBeInTheDocument();
+      },
+    );
+  });
+
+  it("rol Auditor en default case permite cualquier ruta no listada si isRouteAllowed=true", () => {
+    mockPathname = "/dashboard";
+    setRole("Auditor");
+
+    render(
+      <AuthProvider>
+        <TestChild />
+      </AuthProvider>,
+    );
+
+    expect(screen.getByTestId("child-content")).toBeInTheDocument();
+  });
+
+  it("llama verifyAuditorUser cuando pathname es /auditor y usuario no está logueado", () => {
+    mockPathname = "/auditor";
+    authMock = {
+      ...defaultAuthMock,
+      isLogged: false,
+      isLoading: false,
+    };
+
+    render(
+      <AuthProvider>
+        <TestChild />
+      </AuthProvider>,
+    );
+
+    expect(authMock.verifyAuditorUser).toHaveBeenCalled();
+  });
+
+  it("muestra ModalSessionExpired cuando isTokenNearExpiration es true", () => {
+    mockPathname = "/dashboard";
+    authMock = {
+      ...defaultAuthMock,
+      isTokenNearExpiration: true,
+    };
+
+    render(
+      <AuthProvider>
+        <TestChild />
+      </AuthProvider>,
+    );
+
+    expect(screen.getByTestId("modal-session-expired")).toBeInTheDocument();
+  });
+
+  it("isHome incluye /auditor (no redirige al dashboard inmediatamente)", () => {
+    mockPathname = "/auditor";
+    authMock = {
+      ...defaultAuthMock,
+      isLogged: false,
+      isLoading: false,
+    };
+
+    render(
+      <AuthProvider>
+        <TestChild />
+      </AuthProvider>,
+    );
+
+    // verifyAuditorUser debe ser llamado, no navigate("/")
+    expect(authMock.verifyAuditorUser).toHaveBeenCalled();
+    expect(mockNavigate).not.toHaveBeenCalledWith("/");
   });
 });
