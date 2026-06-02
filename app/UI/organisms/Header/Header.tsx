@@ -11,6 +11,7 @@ import { DrawerLogin } from "../Drawer/DrawerLogin";
 import { AuthContext } from "~/contexts/ContextAuth";
 import {
   adminMenuItems,
+  auditorMenuItems,
   brokerMenuItems,
   investorsMenuItems,
 } from "~/store/navButtons";
@@ -124,6 +125,7 @@ const Header: React.FC<Props> = ({ currentPath }) => {
       [Role.ADMINISTRADOR]: adminMenuItems,
       [Role.CORREDOR]: brokerMenuItems,
       [Role.ACCIONISTA]: investorsMenuItems,
+      [Role.AUDITOR]: auditorMenuItems,
     };
 
     return menuItems[currentUser.user.rol] ?? [];

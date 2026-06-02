@@ -29,3 +29,18 @@ export const useResetPasswordSelf = request({
   method: "POST",
   url: `${API_URL}/users/reset-password-self`,
 });
+
+export const useVerifyAuditorToken = request({
+  method: "POST",
+  url: `${API_URL}/users/verify-auditor-token`,
+});
+
+export const useAuditorAuthenticate = request({
+  method: "POST",
+  url: `${API_URL}/users/auditor-authenticate`,
+});
+
+export const useGenerateAuditorToken = request({
+  method: "POST",
+  url: `${API_URL}/users/generate-auditor-token`,
+});

@@ -58,6 +58,23 @@ const adminNotAllowedRoutes: string[] = [
   "/dashboard/datos-del-apoderado",
 ];
 
+const allowedRoutesAuditor = [
+  "/dashboard",
+  "/dashboard/consultas-accionistas",
+  "/dashboard/consultas-accionistas/disponibilidad-de-saldo-de-acciones",
+  "/dashboard/consultas-accionistas/situacion-legal-de-las-acciones",
+  "/dashboard/consultas-accionistas/registro-de-firma-del-accionista",
+  "/dashboard/consultas-accionistas/ubicacion-de-titulos",
+  "/dashboard/consultas-apoderado",
+  "/dashboard/consultas-apoderado/cartola-de-movimientos-y-saldos",
+  "/dashboard/consultas-apoderado/consulta-de-saldos",
+  "/dashboard/consultas-apoderado/consulta-de-dividendos",
+  "/dashboard/consultas-apoderado/situacion-legal-de-las-acciones",
+  "/dashboard/consultas-apoderado/consulta-de-ubicacion-de-los-titulos",
+  "/dashboard/mantenedor/reporte-administrativo",
+  ...commonAllowedRoutes,
+];
+
 export interface AuthContextProps {
   currentUser: TCurrentUser;
   isLogged: boolean;
@@ -65,7 +82,7 @@ export interface AuthContextProps {
   signIn: (payload: {
     rut: string;
     rut2?: string;
-    type: string;
+    type?: string;
     password: string;
   }) => void;
   isLoading: boolean;
@@ -73,6 +90,7 @@ export interface AuthContextProps {
   hasError: boolean;
   reset: () => void;
   isAdmin: boolean;
+  isAuditor: boolean;
   setIsOpenModalChangePassword: (isOpen: boolean) => void;
   isOpenModalChangePassword: boolean;
   authError: any;
@@ -99,7 +117,9 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
     isTokenNearExpiration,
     reset,
     verifyAdminUser,
+    verifyAuditorUser,
     isAdmin,
+    isAuditor,
     authError,
   } = useAuth();
 
@@ -108,7 +128,7 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
   const [isOpenModalChangePassword, setIsOpenModalChangePassword] =
     useState(false);
 
-  const isHome = ["/", "/admin"].includes(location.pathname);
+  const isHome = ["/", "/admin", "/auditor"].includes(location.pathname);
   const value = useMemo(
     () => ({
       currentUser,
@@ -120,6 +140,7 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
       fetchLoading,
       reset,
       isAdmin,
+      isAuditor,
       isOpenModalChangePassword,
       setIsOpenModalChangePassword,
       authError,
@@ -134,6 +155,7 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
       hasError,
       fetchLoading,
       isAdmin,
+      isAuditor,
       isOpenModalChangePassword,
       setIsOpenModalChangePassword,
       authError,
@@ -149,6 +171,7 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
   const notHaveReminders = currentUser?.user?.reminders === 0;
 
   const isAdminRoute = ["admin"].includes(location.pathname?.split("/")[1]);
+  const isAuditorRoute = ["auditor"].includes(location.pathname?.split("/")[1]);
 
   const isRouteAllowed = useMemo(() => {
     if (isLoading || !isLogged) return true;
@@ -175,6 +198,8 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
         return allowedRoutesAccionista.includes(currentPath);
       case Role.CORREDOR:
         return allowedRoutesApoderado.includes(currentPath);
+      case Role.AUDITOR:
+        return allowedRoutesAuditor.includes(currentPath);
       default:
         return true;
     }
@@ -185,6 +210,8 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
       navigate("/dashboard");
     } else if (!isLogged && isAdminRoute && !isLoading) {
       verifyAdminUser();
+    } else if (!isLogged && isAuditorRoute && !isLoading) {
+      verifyAuditorUser();
     } else if (!isLogged && !isHome && !isLoading) {
 
       const hasAdminId = localStorage.getItem("loginId");

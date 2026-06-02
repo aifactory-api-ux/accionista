@@ -4,6 +4,7 @@ import { useContext, useEffect, useState } from "react";
 import { AuthContext } from "~/contexts/ContextAuth";
 import { ForgotPasswordMainForm } from "./components/Forms/ForgotPasswordForm";
 import { LoginAdminForm } from "./components/Forms/LoginAdminForm";
+import { LoginAuditorForm } from "./components/Forms/LoginAuditorForm";
 import { useLocation, useNavigate, useSearchParams } from "@remix-run/react";
 import { ModalChangePassword } from "../ModalChangePassword/ModalChangePassword";
 
@@ -25,6 +26,7 @@ export const DrawerLogin = ({ onClose }: DrawerLoginProps) => {
     hasError,
     reset,
     isAdmin,
+    isAuditor,
     authError,
   } = useContext(AuthContext);
 
@@ -112,6 +114,19 @@ export const DrawerLogin = ({ onClose }: DrawerLoginProps) => {
     return (
       <div className="h-full min-h-[850px] overflow-auto scrollbar-thin">
         <LoginAdminForm
+          onSubmit={signIn}
+          onClose={onClose}
+          hasError={hasError}
+          isLoading={isLoading}
+        />
+      </div>
+    );
+  }
+
+  if (isAuditor) {
+    return (
+      <div className="h-full min-h-[850px] overflow-auto scrollbar-thin">
+        <LoginAuditorForm
           onSubmit={signIn}
           onClose={onClose}
           hasError={hasError}
