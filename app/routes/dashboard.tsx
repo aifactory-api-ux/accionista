@@ -4,6 +4,7 @@ import { IconChevronRight } from "@tabler/icons-react";
 import { Button } from "~/UI/atoms/Button/Buttons.components";
 import {
   adminMenuItems,
+  auditorMenuItems,
   brokerMenuItems,
   investorsMenuItems,
 } from "~/store/navButtons";
@@ -92,6 +93,7 @@ export function Dashboard() {
       [Role.ADMINISTRADOR]: adminMenuItems,
       [Role.CORREDOR]: brokerMenuItems,
       [Role.ACCIONISTA]: investorsMenuItems,
+      [Role.AUDITOR]: auditorMenuItems,
     };
 
     return menuItems[currentUser.user.rol] ?? [];

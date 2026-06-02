@@ -253,6 +253,36 @@ export const adminMenuItems = [
     href: "/dashboard/datos-del-administrador",
     icon: <IconUserDollar size={24} />,
   },
+];
+
+export const auditorMenuItems = [
+  {
+    label: "Inicio",
+    href: "/dashboard",
+    icon: <IconHome size={24} />,
+  },
+  {
+    label: "Consultas accionistas",
+    href: "/dashboard/consultas-accionistas",
+    icon: <IconUserSearch size={24} />,
+  },
+  {
+    label: "Consultas apoderado",
+    href: "/dashboard/consultas-apoderado",
+    icon: <IconUserSearch size={24} />,
+  },
+  {
+    label: "Mantenedor",
+    href: "/dashboard/mantenedor",
+    defaultCollapsed: true,
+    icon: <IconFileCertificate size={24} />,
+    child: [
+      {
+        label: "Reporte administrativo",
+        href: "/dashboard/mantenedor/reporte-administrativo",
+      },
+    ],
+  },
   {
     label: "",
     href: "",
