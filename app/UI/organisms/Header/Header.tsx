@@ -193,6 +193,9 @@ const Header: React.FC<Props> = ({ currentPath }) => {
                   {currentUser.user.rol === Role.ADMINISTRADOR && (
                     <span>Administrador: </span>
                   )}
+                  {currentUser.user.rol === Role.AUDITOR && (
+                    <span>Auditor: </span>
+                  )}
                   <span className="font-bold">{currentUser.user.fullName}</span>
                 </p>
               </Button>
@@ -222,7 +225,8 @@ const Header: React.FC<Props> = ({ currentPath }) => {
           </p>
         </div>
         <div className="h-[1px] w-full bg-[#E5E7EB]" />
-        {currentUser.user.rol !== Role.ADMINISTRADOR && (
+        {currentUser.user.rol !== Role.ADMINISTRADOR &&
+          currentUser.user.rol !== Role.AUDITOR && (
           <div className="py-2 px-4">
             <Button
               onClick={() => {
